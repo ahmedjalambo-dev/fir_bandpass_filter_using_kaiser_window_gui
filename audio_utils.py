@@ -5,8 +5,21 @@ import glob
 import numpy as np
 import pygame
 from scipy.io import wavfile
-import tempfile
 import time
+
+
+def load_wav(file_path):
+    """Read a WAV file as mono audio between -1 and 1."""
+    fs, audio_data = wavfile.read(file_path)
+    if audio_data.dtype == np.uint8:  # 8-bit WAV: 0 to 255, silence is 128
+        audio_data = (audio_data.astype(np.float32) - 128.0) / 128.0
+    elif audio_data.dtype == np.int16:
+        audio_data = audio_data.astype(np.float32) / 32768.0
+    elif audio_data.dtype == np.int32:
+        audio_data = audio_data.astype(np.float32) / 2147483648.0
+    if audio_data.ndim > 1:
+        audio_data = np.mean(audio_data, axis=1)
+    return fs, audio_data
 
 
 def init_audio():
@@ -35,7 +48,7 @@ def cleanup_temp_files():
     for temp_file in glob.glob("temp_playback_*.wav"):
         try:
             os.remove(temp_file)
-        except:
+        except OSError:
             pass
 
 

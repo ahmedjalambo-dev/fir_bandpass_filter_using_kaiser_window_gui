@@ -4,12 +4,18 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 import threading
 import os
-import numpy as np
-from scipy.io import wavfile
+import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 
 from filter_logic import design_kaiser_bandpass_filter, apply_fir_filter
-from audio_utils import init_audio, play_audio, stop_audio, cleanup_temp_files, save_wav
+from audio_utils import (
+    init_audio,
+    load_wav,
+    play_audio,
+    stop_audio,
+    cleanup_temp_files,
+    save_wav,
+)
 from plotting import generate_analysis_plot
 
 
@@ -30,6 +36,7 @@ class FIRFilterGUI:
         self.filter_coeffs = None
         self.current_plot_fig = None
         self.current_temp_file = None
+        self.processing = False
 
         # Filter parameter variables
         self.lowcut = tk.DoubleVar(value=80)
@@ -242,15 +249,9 @@ class FIRFilterGUI:
 
     def load_audio_info(self):
         try:
-            self.fs, audio_data = wavfile.read(self.input_file)
-            if audio_data.dtype == np.int16:
-                audio_data = audio_data.astype(np.float32) / 32768.0
-            elif audio_data.dtype == np.int32:
-                audio_data = audio_data.astype(np.float32) / 2147483648.0
-            if len(audio_data.shape) > 1:
-                audio_data = np.mean(audio_data, axis=1)
-            self.original_audio = audio_data
-            duration = len(audio_data) / self.fs
+            self.fs, self.original_audio = load_wav(self.input_file)
+            self.filtered_audio = None  # belongs to the previous file
+            duration = len(self.original_audio) / self.fs
             self.status_label.config(
                 text=f"Sample Rate: {self.fs} Hz | Duration: {duration:.2f}s"
             )
@@ -263,6 +264,9 @@ class FIRFilterGUI:
                 "Warning", "Please select an input audio file first."
             )
             return
+        if self.processing:
+            return
+        self.processing = True
 
         thread = threading.Thread(target=self._process_audio_thread)
         thread.daemon = True
@@ -292,14 +296,23 @@ class FIRFilterGUI:
                 0, lambda: self.status_label.config(text="Processing completed!")
             )
         except Exception as e:
+            # Python forgets "e" after this block, so keep the text for later
+            message = str(e)
             self.root.after(0, self.progress.stop)
             self.root.after(
-                0, lambda: messagebox.showerror("Error", f"Processing failed: {str(e)}")
+                0, lambda: self.status_label.config(text="Processing failed.")
             )
+            self.root.after(
+                0, lambda: messagebox.showerror("Error", f"Processing failed: {message}")
+            )
+        finally:
+            self.processing = False
 
     def _update_results(self):
         for widget in self.results_canvas_frame.winfo_children():
             widget.destroy()
+        if self.current_plot_fig is not None:
+            plt.close(self.current_plot_fig)  # frees the memory of the old plot
 
         fig = generate_analysis_plot(
             self.original_audio,
