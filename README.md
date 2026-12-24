@@ -1,8 +1,10 @@
 ## FIR Bandpass Filter GUI
 
-This project is a Python-based desktop application that provides a graphical user interface (GUI) for speech noise reduction system based on a Finite Impulse Response (FIR) bandpass filter designed using the Kaiser Window method. Targeting the 80 Hz – 6 kHz range, the filter suppresses low-frequency hums and high-frequency hiss while preserving speech clarity and intelligibility. 
+A desktop app that reduces noise in speech recordings with a Finite Impulse Response (FIR) bandpass filter, designed with the Kaiser window method. By default it keeps 80 Hz to 6 kHz, so it removes low hum and high hiss and leaves the speech.
 
 Users can load a `.wav` file, define the filter's parameters, process the audio, and then visualize the results. The application also allows for playback of both the original and filtered audio and saving the processed audio to a new file.
+
+It's a three-person team project for the Digital Signal Processing course at Palestine Technical College (2025). This repo is a fork of [the team's original](https://github.com/ahmedjalambo-dev/fir_bandpass_filter_using_kaiser_window_gui), and the slides are in [Project-Report.pdf](Project-Report.pdf).
 
 ### 📱 Screenshot
 
@@ -11,7 +13,7 @@ Users can load a `.wav` file, define the filter's parameters, process the audio,
 
 ### ⚡ Features
 
-  * **Load Audio:** Browse and load `.wav` audio files. The application automatically reads the sample rate and converts the audio to a normalized float format.
+  * **Load Audio:** Browse and load `.wav` audio files. The application reads the sample rate, mixes stereo down to mono, and converts 8, 16 and 32-bit or float audio to one format.
   * **Filter Parameter Control:** Interactively adjust filter parameters using sliders and entry boxes:
       * Lower Cutoff Frequency (Hz)
       * Upper Cutoff Frequency (Hz)
@@ -32,27 +34,34 @@ Users can load a `.wav` file, define the filter's parameters, process the audio,
 
 ### 🔧 How to Run
 
-1.  **Install Dependencies:**
-    This project requires Python and several scientific libraries. You can install them using pip:
+You need Python 3 with Tkinter. On Ubuntu and Debian, Tkinter is a separate package: `sudo apt install python3-tk`.
+
+1.  **Install the libraries** in a virtual environment, from the project folder:
 
     ```sh
-    pip install numpy scipy matplotlib pygame
+    python3 -m venv .venv
+    source .venv/bin/activate    # on Windows: .venv\Scripts\activate
+    pip install -r requirements.txt
     ```
 
-    (Tkinter is typically included with standard Python installations).
-
-2.  **Run the Application:**
-    Navigate to the project's root directory and run the `__main__.py` file:
+2.  **Run the app:**
 
     ```sh
     python .
     ```
 
-    or
+3.  **Run the tests** (optional):
 
     ```sh
-    python __main__.py
+    python -m unittest
     ```
+
+### 📌 Good to know
+
+  * The filter only removes sound outside its band. Noise between 80 Hz and 6 kHz, such as other voices, stays.
+  * `filtfilt` runs the filter twice, forward and backward, so the real attenuation in dB is double what the plot shows.
+  * The upper cutoff must be below half the file's sample rate. For an 8 kHz recording, choose less than 4000 Hz.
+  * A narrow transition width needs a long filter, so very short clips may be refused. A larger width helps.
 
 ### 📁 Project Structure
 
@@ -64,10 +73,11 @@ Users can load a `.wav` file, define the filter's parameters, process the audio,
   * **`plotting.py`**:
       * `generate_analysis_plot()`: Uses Matplotlib to create the 3-panel figure comparing original/filtered waveforms and showing the filter's frequency response (calculated with `scipy.signal.freqz`).
   * **`audio_utils.py`**:
+      * Reads `.wav` files as mono audio between -1 and 1.
       * Manages all audio playback using `pygame.mixer`.
       * Handles saving the filtered audio to a `.wav` file using `scipy.io.wavfile.write`.
-
       * Manages the creation and cleanup of temporary files used for playback.
+  * **`test_filter.py`**: Tests for the filter and for reading `.wav` files.
 
 
 ![Speech Noise Reduction through FIR Bandpass Filtering with Kaiser Window Method_page-0001](https://github.com/user-attachments/assets/ca7bedce-aedf-4c6f-847a-6c6d5af1f42d)
