@@ -1,4 +1,5 @@
 ## FIR Bandpass Filter GUI
+> **College team project, 2025.** In December 2026 I used Claude Code to fix a few bugs, add tests and update this README. The filter design is still the team's original.
 
 A desktop app that reduces noise in speech recordings with a Finite Impulse Response (FIR) bandpass filter, designed with the Kaiser window method. By default it keeps 80 Hz to 6 kHz, so it removes low hum and high hiss and leaves the speech.
 
