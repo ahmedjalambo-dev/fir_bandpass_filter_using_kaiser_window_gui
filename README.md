@@ -1,11 +1,11 @@
 ## FIR Bandpass Filter GUI
-> **College team project, 2025.** In December 2026 I used Claude Code to fix a few bugs, add tests and update this README. The filter design is still the team's original.
+> **College team project, 2025.** In December 2026, Haytham Khalil used Claude Code to fix a few bugs, add tests and update this README. The filter design is still the team's original.
 
 A desktop app that reduces noise in speech recordings with a Finite Impulse Response (FIR) bandpass filter, designed with the Kaiser window method. By default it keeps 80 Hz to 6 kHz, so it removes low hum and high hiss and leaves the speech.
 
 Users can load a `.wav` file, define the filter's parameters, process the audio, and then visualize the results. The application also allows for playback of both the original and filtered audio and saving the processed audio to a new file.
 
-It's a three-person team project for the Digital Signal Processing course at Palestine Technical College (2025). This repo is a fork of [the team's original](https://github.com/ahmedjalambo-dev/fir_bandpass_filter_using_kaiser_window_gui), and the slides are in [Project-Report.pdf](Project-Report.pdf).
+It's a three-person team project for the Digital Signal Processing course at Palestine Technical College (2025). The slides are in [Project-Report.pdf](Project-Report.pdf).
 
 ### 📱 Screenshot
 
